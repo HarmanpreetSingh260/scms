@@ -1,0 +1,9 @@
+{
+  "name": "scms-project",
+  "private": true,
+  "scripts": {
+    "dev": "npm run client",
+    "client": "cd client && npm run dev",
+    "dev:server": "cd server && npm run dev"
+  }
+}
