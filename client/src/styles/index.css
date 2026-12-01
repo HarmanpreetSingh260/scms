@@ -4,52 +4,59 @@
 
 :root {
   color-scheme: light;
-  --app-bg: #f5f7fb;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --app-bg: #f6f5f1;
   --surface: #ffffff;
-  --surface-muted: #f8f9fc;
-  --sidebar-bg: #17243a;
-  --sidebar-muted: #9aa8bd;
-  --sidebar-active: #273955;
-  --text: #192437;
-  --text-soft: #667388;
-  --text-faint: #8894a6;
-  --border: #e6eaf1;
-  --accent: #5267e8;
-  --accent-hover: #4256d1;
-  --accent-soft: #eef0ff;
-  --success: #18866b;
-  --success-soft: #e6f6f0;
+  --surface-muted: #f2f1ec;
+  --sidebar-bg: #131c1a;
+  --sidebar-muted: #98a6a1;
+  --sidebar-active: #1f2e2a;
+  --text: #161d1b;
+  --text-soft: #596360;
+  --text-faint: #7d8783;
+  --border: #e3e2dc;
+  --accent: #0f5c4d;
+  --accent-hover: #0b483c;
+  --accent-soft: #e6f2ef;
+  --heading-gradient: linear-gradient(135deg, #161d1b 0%, #0f5c4d 55%, #197a66 100%);
+  --accent-text-gradient: linear-gradient(135deg, #0c4d40 0%, #15806a 55%, #22997f 100%);
+  --success: #157a5c;
+  --success-soft: #e6f5ef;
   --warning: #a9690a;
   --warning-soft: #fff4dc;
   --danger: #c74650;
   --danger-soft: #fff0f1;
-  --shadow-sm: 0 2px 8px rgba(27, 39, 61, 0.04);
-  --shadow-md: 0 16px 38px rgba(27, 39, 61, 0.11);
+  --shadow-sm: 0 2px 10px rgba(17, 24, 22, 0.04);
+  --shadow-md: 0 18px 42px rgba(17, 24, 22, 0.1);
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --app-bg: #101722;
-  --surface: #182232;
-  --surface-muted: #202c3e;
-  --sidebar-bg: #111a28;
-  --sidebar-muted: #9aa8bd;
-  --sidebar-active: #263650;
-  --text: #e8edf5;
-  --text-soft: #afbac9;
-  --text-faint: #8794a7;
-  --border: #2b394d;
-  --accent: #8290ff;
-  --accent-hover: #9aa5ff;
-  --accent-soft: #272d50;
-  --success: #6bd2af;
-  --success-soft: #1d3b36;
+  --app-bg: #101214;
+  --surface: #171a1d;
+  --surface-muted: #1e2226;
+  --sidebar-bg: #0d1012;
+  --sidebar-muted: #939da4;
+  --sidebar-active: #1e2629;
+  --text: #edf1f2;
+  --text-soft: #a4aeb4;
+  --text-faint: #7d878d;
+  --border: #282e34;
+  --accent: #22b89b;
+  --accent-hover: #34cba9;
+  --accent-soft: #142c27;
+  --heading-gradient: linear-gradient(135deg, #f3f6f7 0%, #5eead4 65%, #22b89b 100%);
+  --accent-text-gradient: linear-gradient(135deg, #5eead4 0%, #2dd4bf 55%, #14b89a 100%);
+  --success: #4ade9a;
+  --success-soft: #152f27;
   --warning: #f4c468;
-  --warning-soft: #3a3020;
+  --warning-soft: #362d1c;
   --danger: #ff8f98;
-  --danger-soft: #42272f;
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.14);
-  --shadow-md: 0 16px 38px rgba(0, 0, 0, 0.28);
+  --danger-soft: #3a2228;
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.22);
+  --shadow-md: 0 18px 42px rgba(0, 0, 0, 0.36);
 }
 
 * {
@@ -67,7 +74,7 @@ body {
   min-height: 100vh;
   background: var(--app-bg);
   color: var(--text);
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--font-sans);
   font-size: 15px;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -125,19 +132,21 @@ button {
   place-items: center;
   border-radius: 12px;
   color: #fff;
-  background: linear-gradient(145deg, #7a8aff, #4a5edb);
+  background: linear-gradient(145deg, #1b8c74, #0c4d40);
+  font-family: var(--font-display);
   font-size: 21px;
   font-weight: 800;
-  box-shadow: 0 8px 18px rgba(82, 103, 232, 0.32);
+  box-shadow: 0 8px 18px rgba(15, 92, 77, 0.28);
 }
 
 .brand-name {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  font-family: var(--font-display);
   font-size: 16px;
   font-weight: 750;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
 }
 
 .brand-name small {
@@ -181,7 +190,7 @@ button {
 }
 
 .sidebar-link-active {
-  box-shadow: inset 3px 0 0 #91a0ff;
+  box-shadow: inset 3px 0 0 #2dd4bf;
 }
 
 .sidebar-bottom {
@@ -431,11 +440,15 @@ button {
 
 .page-title {
   margin: 0;
-  color: var(--text);
+  font-family: var(--font-display);
   font-size: clamp(24px, 3vw, 32px);
-  font-weight: 750;
-  letter-spacing: -0.045em;
+  font-weight: 800;
+  letter-spacing: -0.035em;
   line-height: 1.15;
+  background: var(--heading-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .page-description {
@@ -471,12 +484,13 @@ button {
 
 .button-primary {
   color: #fff;
-  background: var(--accent);
-  box-shadow: 0 5px 12px rgba(82, 103, 232, 0.2);
+  background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+  box-shadow: 0 6px 16px rgba(15, 92, 77, 0.22);
 }
 
 .button-primary:hover:not(:disabled) {
-  background: var(--accent-hover);
+  background: linear-gradient(135deg, var(--accent-hover), var(--accent));
+  filter: brightness(1.04);
 }
 
 .button-secondary {
@@ -1694,10 +1708,14 @@ textarea.form-control {
 
 .auth-title {
   margin: 0;
-  color: var(--text);
-  font-size: 23px;
-  font-weight: 750;
-  letter-spacing: -0.04em;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  background: var(--heading-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .auth-subtitle {
@@ -1983,19 +2001,24 @@ textarea.form-control {
 }
 
 .landing-page {
-  --landing-ink: #1c2b43;
-  --landing-muted: #63728a;
+  --landing-ink: #161d1b;
+  --landing-muted: #596360;
   min-height: 100vh;
   overflow: hidden;
   color: var(--landing-ink);
   background:
-    radial-gradient(ellipse at 87% 2%, rgba(226, 236, 255, 0.6), transparent 30%),
+    radial-gradient(ellipse at 86% 4%, rgba(15, 92, 77, 0.11), transparent 36%),
+    radial-gradient(ellipse at 12% 24%, rgba(217, 155, 67, 0.08), transparent 32%),
     var(--app-bg);
 }
 
 :root[data-theme='dark'] .landing-page {
-  --landing-ink: #e8edf5;
-  --landing-muted: #afbac9;
+  --landing-ink: #edf1f2;
+  --landing-muted: #a4aeb4;
+  background:
+    radial-gradient(ellipse at 86% 4%, rgba(34, 184, 155, 0.12), transparent 38%),
+    radial-gradient(ellipse at 10% 28%, rgba(244, 196, 104, 0.05), transparent 30%),
+    var(--app-bg);
 }
 
 .landing-header,
@@ -2078,14 +2101,20 @@ textarea.form-control {
   max-width: 580px;
   margin: 22px 0 15px;
   color: var(--landing-ink);
-  font-size: clamp(42px, 5vw, 65px);
-  font-weight: 780;
-  letter-spacing: -0.065em;
-  line-height: 1.05;
+  font-family: var(--font-display);
+  font-size: clamp(42px, 5vw, 64px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.06;
 }
 
-.landing-hero h1 span {
-  color: var(--accent);
+.landing-hero h1 span,
+.landing-section-heading h2 span,
+.landing-cta h2 span {
+  background: var(--accent-text-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .landing-hero-description {
@@ -2147,8 +2176,10 @@ textarea.form-control {
 .landing-hero-visual > img {
   display: block;
   width: 100%;
-  border: 8px solid var(--surface);
-  border-radius: 28px;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border: 6px solid var(--surface);
+  border-radius: 24px;
   box-shadow: var(--shadow-md);
 }
 
@@ -2259,9 +2290,10 @@ textarea.form-control {
 .landing-cta h2 {
   margin: 0;
   color: var(--landing-ink);
+  font-family: var(--font-display);
   font-size: clamp(28px, 3.2vw, 39px);
-  font-weight: 760;
-  letter-spacing: -0.05em;
+  font-weight: 800;
+  letter-spacing: -0.035em;
   line-height: 1.15;
 }
 
@@ -2312,8 +2344,10 @@ textarea.form-control {
 .landing-role-card h3 {
   margin: 0;
   color: var(--text);
-  font-size: 15px;
+  font-family: var(--font-display);
+  font-size: 16px;
   font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .landing-feature-copy p,

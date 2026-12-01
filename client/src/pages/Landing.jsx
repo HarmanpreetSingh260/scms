@@ -29,20 +29,20 @@ const features = [
   {
     title: 'Course management',
     description: 'Keep course details, capacity, and student enrollments organized in one workspace.',
-    image: '/courses-feature.svg',
-    alt: 'Illustration of a course workspace with books and a learning dashboard'
+    image: '/feature-courses.jpg',
+    alt: 'University student desk with laptop, textbook, and study notes in a sunlit library'
   },
   {
     title: 'Simple class attendance',
     description: 'Teachers open a password-protected session. Enrolled students check in from their own account.',
-    image: '/attendance-feature.svg',
-    alt: 'Illustration of a class attendance list with checked-in students'
+    image: '/feature-attendance.jpg',
+    alt: 'Professor leading an interactive university seminar with engaged students'
   },
   {
     title: 'One campus workspace',
     description: 'Role-based dashboards, account controls, profile settings, and reports in a responsive interface.',
-    image: '/campus-learning.svg',
-    alt: 'Illustration of students studying together in a campus learning space'
+    image: '/feature-campus.jpg',
+    alt: 'Students walking across a sunlit university campus courtyard'
   }
 ];
 
@@ -98,7 +98,7 @@ const Landing = () => {
             </div>
           </div>
           <div className="landing-hero-visual">
-            <img src="/campus-learning.svg" alt="Students learning together in a campus classroom" />
+            <img src="/hero-campus.jpg" alt="University students collaborating with laptops in a modern sunlit library" />
             <div className="landing-floating-card">
               <span className="landing-floating-icon"><Icon name="check" /></span>
               <span><strong>Attendance made simple</strong><small>Check in securely, right from class</small></span>
@@ -116,7 +116,7 @@ const Landing = () => {
         <section id="features" className="landing-section">
           <div className="landing-section-heading">
             <p className="eyebrow">Built for campus life</p>
-            <h2>Everything in its right place.</h2>
+            <h2>Everything in its <span>right place.</span></h2>
             <p>Less time navigating systems. More time focused on learning and teaching.</p>
           </div>
           <div className="landing-feature-grid">
@@ -137,7 +137,7 @@ const Landing = () => {
         <section id="portals" className="landing-portals">
           <div className="landing-section-heading">
             <p className="eyebrow">Welcome to your space</p>
-            <h2>Choose how you want to sign in.</h2>
+            <h2>Choose how you <span>want to sign in.</span></h2>
             <p>Use a demo account to explore, or sign in with an account you already created.</p>
           </div>
           <div className="landing-role-grid">
@@ -160,7 +160,7 @@ const Landing = () => {
         <section className="landing-cta">
           <div>
             <p className="eyebrow">Start in your own space</p>
-            <h2>Ready to get organized?</h2>
+            <h2>Ready to get <span>organized?</span></h2>
             <p>{isAuthenticated ? `Continue to your ${user?.role || ''} workspace.` : 'Choose your role and step into a more connected campus.'}</p>
           </div>
           {isAuthenticated ? (
