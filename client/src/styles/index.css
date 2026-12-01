@@ -17,12 +17,12 @@
   --text-soft: #5e6460;
   --text-faint: #818782;
   --border: #e2e4df;
-  --accent: #171918;
-  --accent-hover: #303431;
-  --accent-soft: #eceeeb;
+  --accent: #117a70;
+  --accent-hover: #0e655d;
+  --accent-soft: #e5f3f0;
   --accent-contrast: #ffffff;
   --heading-gradient: linear-gradient(135deg, #1b1e1c, #1b1e1c);
-  --accent-text-gradient: linear-gradient(135deg, #171918, #171918);
+  --accent-text-gradient: linear-gradient(135deg, #117a70, #249b8d);
   --success: #157a5c;
   --success-soft: #e6f5ef;
   --warning: #a9690a;
@@ -45,12 +45,12 @@
   --text-soft: #a4aeb4;
   --text-faint: #7d878d;
   --border: #282e34;
-  --accent: #d7dbd8;
-  --accent-hover: #f0f2f0;
-  --accent-soft: #282c29;
-  --accent-contrast: #171918;
+  --accent: #2ec4b6;
+  --accent-hover: #53d2c4;
+  --accent-soft: #17312f;
+  --accent-contrast: #081817;
   --heading-gradient: linear-gradient(135deg, #edf0ed, #edf0ed);
-  --accent-text-gradient: linear-gradient(135deg, #d7dbd8, #d7dbd8);
+  --accent-text-gradient: linear-gradient(135deg, #53d2c4, #2ec4b6);
   --success: #4ade9a;
   --success-soft: #152f27;
   --warning: #f4c468;
@@ -624,10 +624,11 @@ button {
   border-radius: 14px;
   background: var(--surface);
   box-shadow: var(--shadow-sm);
-  transition: transform 150ms ease, box-shadow 150ms ease;
+  transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
 }
 
 .course-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
   transform: translateY(-2px);
   box-shadow: var(--shadow-md);
 }
