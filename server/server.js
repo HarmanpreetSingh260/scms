@@ -13,15 +13,19 @@ const app = express();
 // Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+  .split(',')
+  .map((url) => url.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
 app.use(cors({
   origin: (origin, callback) => {
+    const normalizedOrigin = origin ? origin.replace(/\/+$/, '') : '';
     const isLocalDevelopmentOrigin =
       process.env.NODE_ENV !== 'production' &&
-      origin &&
-      /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(origin);
+      normalizedOrigin &&
+      /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(normalizedOrigin);
 
-    if (!origin || origin === clientUrl || isLocalDevelopmentOrigin) {
+    if (!origin || allowedOrigins.includes(normalizedOrigin) || isLocalDevelopmentOrigin) {
       return callback(null, true);
     }
 

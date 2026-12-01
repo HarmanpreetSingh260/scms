@@ -1,7 +1,7 @@
 const jwt = require('jsonwebtoken');
 const { getSupabase } = require('../config/database');
 const { publicUser } = require('../utils/records');
-const { isDemoAccountEmail } = require('../utils/demoAccounts');
+const { isDemoAccountEmail, areDemoAccountsEnabled } = require('../utils/demoAccounts');
 
 const protect = async (req, res, next) => {
   let token;
@@ -35,7 +35,7 @@ const protect = async (req, res, next) => {
     return res.status(404).json({ success: false, message: 'User not found' });
   }
 
-  if (process.env.NODE_ENV !== 'development' && isDemoAccountEmail(user.email)) {
+  if (!areDemoAccountsEnabled() && isDemoAccountEmail(user.email)) {
     return res.status(401).json({ success: false, message: 'Token is not valid' });
   }
 

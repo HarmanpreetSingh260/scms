@@ -33,4 +33,14 @@ const isDemoAccountEmail = (email) => {
   return DEMO_ACCOUNTS.some((account) => account.email === email);
 };
 
-module.exports = { DEMO_STUDENTS, DEMO_ACCOUNTS, isDemoAccountEmail };
+const areDemoAccountsEnabled = () => (
+  process.env.NODE_ENV === 'development' ||
+  process.env.ENABLE_DEMO_ACCOUNTS === 'true'
+);
+
+module.exports = {
+  DEMO_STUDENTS,
+  DEMO_ACCOUNTS,
+  isDemoAccountEmail,
+  areDemoAccountsEnabled
+};

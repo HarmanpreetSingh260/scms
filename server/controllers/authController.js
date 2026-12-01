@@ -2,7 +2,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { getSupabase } = require('../config/database');
 const { publicUser } = require('../utils/records');
-const { DEMO_ACCOUNTS, DEMO_STUDENTS } = require('../utils/demoAccounts');
+const { DEMO_ACCOUNTS, DEMO_STUDENTS, areDemoAccountsEnabled } = require('../utils/demoAccounts');
 const EMAIL_PATTERN = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
 
 const profileUser = (user) => ({
@@ -193,7 +193,7 @@ exports.login = async (req, res) => {
     const normalizedEmail = email.toLowerCase();
     const demoAccount = DEMO_ACCOUNTS.find((account) => account.email === normalizedEmail);
 
-    if (demoAccount && process.env.NODE_ENV !== 'development') {
+    if (demoAccount && !areDemoAccountsEnabled()) {
       return res.status(401).json({
         success: false,
         message: 'Invalid credentials'

@@ -17,12 +17,14 @@ const ROLE_LABELS = {
 };
 
 const validRole = (role) => Object.prototype.hasOwnProperty.call(ROLE_LABELS, role);
+const demoAccountsEnabled =
+  import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEMO_ACCOUNTS === 'true';
 
 const Login = () => {
   const [searchParams] = useSearchParams();
   const requestedRole = searchParams.get('role');
   const [role, setRole] = useState(validRole(requestedRole) ? requestedRole : 'student');
-  const [mode, setMode] = useState(import.meta.env.DEV ? 'demo' : 'existing');
+  const [mode, setMode] = useState(demoAccountsEnabled ? 'demo' : 'existing');
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [error, setError] = useState('');
@@ -30,7 +32,7 @@ const Login = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
   const { theme, toggleTheme } = useTheme();
-  const usingDemo = import.meta.env.DEV && mode === 'demo';
+  const usingDemo = demoAccountsEnabled && mode === 'demo';
 
   useEffect(() => {
     setFormData(usingDemo ? DEMO_CREDENTIALS[role] : { email: '', password: '' });
@@ -90,7 +92,7 @@ const Login = () => {
       </div>
 
       <div className="auth-mode-tabs" role="tablist" aria-label="Account type">
-        {import.meta.env.DEV && (
+        {demoAccountsEnabled && (
           <button
             type="button"
             role="tab"
