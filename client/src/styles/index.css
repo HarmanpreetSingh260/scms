@@ -7,29 +7,30 @@
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --app-bg: #f6f5f1;
+  --app-bg: #f5f5f2;
   --surface: #ffffff;
-  --surface-muted: #f2f1ec;
-  --sidebar-bg: #131c1a;
-  --sidebar-muted: #98a6a1;
-  --sidebar-active: #1f2e2a;
-  --text: #161d1b;
-  --text-soft: #596360;
-  --text-faint: #7d8783;
-  --border: #e3e2dc;
-  --accent: #0f5c4d;
-  --accent-hover: #0b483c;
-  --accent-soft: #e6f2ef;
-  --heading-gradient: linear-gradient(135deg, #161d1b 0%, #0f5c4d 55%, #197a66 100%);
-  --accent-text-gradient: linear-gradient(135deg, #0c4d40 0%, #15806a 55%, #22997f 100%);
+  --surface-muted: #f0f1ee;
+  --sidebar-bg: #171918;
+  --sidebar-muted: #a4aaa6;
+  --sidebar-active: #292d2b;
+  --text: #1b1e1c;
+  --text-soft: #5e6460;
+  --text-faint: #818782;
+  --border: #e2e4df;
+  --accent: #171918;
+  --accent-hover: #303431;
+  --accent-soft: #eceeeb;
+  --accent-contrast: #ffffff;
+  --heading-gradient: linear-gradient(135deg, #1b1e1c, #1b1e1c);
+  --accent-text-gradient: linear-gradient(135deg, #171918, #171918);
   --success: #157a5c;
   --success-soft: #e6f5ef;
   --warning: #a9690a;
   --warning-soft: #fff4dc;
   --danger: #c74650;
   --danger-soft: #fff0f1;
-  --shadow-sm: 0 2px 10px rgba(17, 24, 22, 0.04);
-  --shadow-md: 0 18px 42px rgba(17, 24, 22, 0.1);
+  --shadow-sm: 0 1px 3px rgba(17, 24, 22, 0.05), 0 1px 2px rgba(17, 24, 22, 0.03);
+  --shadow-md: 0 12px 30px rgba(17, 24, 22, 0.09);
 }
 
 :root[data-theme='dark'] {
@@ -44,19 +45,20 @@
   --text-soft: #a4aeb4;
   --text-faint: #7d878d;
   --border: #282e34;
-  --accent: #22b89b;
-  --accent-hover: #34cba9;
-  --accent-soft: #142c27;
-  --heading-gradient: linear-gradient(135deg, #f3f6f7 0%, #5eead4 65%, #22b89b 100%);
-  --accent-text-gradient: linear-gradient(135deg, #5eead4 0%, #2dd4bf 55%, #14b89a 100%);
+  --accent: #d7dbd8;
+  --accent-hover: #f0f2f0;
+  --accent-soft: #282c29;
+  --accent-contrast: #171918;
+  --heading-gradient: linear-gradient(135deg, #edf0ed, #edf0ed);
+  --accent-text-gradient: linear-gradient(135deg, #d7dbd8, #d7dbd8);
   --success: #4ade9a;
   --success-soft: #152f27;
   --warning: #f4c468;
   --warning-soft: #362d1c;
   --danger: #ff8f98;
   --danger-soft: #3a2228;
-  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.22);
-  --shadow-md: 0 18px 42px rgba(0, 0, 0, 0.36);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.24), 0 1px 2px rgba(0, 0, 0, 0.16);
+  --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.3);
 }
 
 * {
@@ -132,11 +134,11 @@ button {
   place-items: center;
   border-radius: 12px;
   color: #fff;
-  background: linear-gradient(145deg, #1b8c74, #0c4d40);
+  background: #171918;
   font-family: var(--font-display);
   font-size: 21px;
   font-weight: 800;
-  box-shadow: 0 8px 18px rgba(15, 92, 77, 0.28);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
 }
 
 .brand-name {
@@ -158,7 +160,7 @@ button {
 
 .sidebar-label {
   margin: 0 12px 10px;
-  color: #8291a8;
+  color: var(--sidebar-muted);
   font-size: 10px;
   font-weight: 750;
   letter-spacing: 0.14em;
@@ -190,7 +192,7 @@ button {
 }
 
 .sidebar-link-active {
-  box-shadow: inset 3px 0 0 #2dd4bf;
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 .sidebar-bottom {
@@ -349,7 +351,7 @@ button {
   place-items: center;
   border-radius: 50%;
   color: #fff;
-  background: linear-gradient(145deg, #8391ff, #5267e8);
+  background: #202321;
   font-weight: 700;
 }
 
@@ -483,14 +485,13 @@ button {
 }
 
 .button-primary {
-  color: #fff;
-  background: linear-gradient(135deg, var(--accent), var(--accent-hover));
-  box-shadow: 0 6px 16px rgba(15, 92, 77, 0.22);
+  color: var(--accent-contrast);
+  background: var(--accent);
+  box-shadow: 0 2px 5px rgba(17, 24, 22, 0.14);
 }
 
 .button-primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, var(--accent-hover), var(--accent));
-  filter: brightness(1.04);
+  background: var(--accent-hover);
 }
 
 .button-secondary {
@@ -721,7 +722,7 @@ button {
 .progress-value {
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--accent), #7d8cff);
+  background: var(--accent);
 }
 
 .course-actions {
@@ -964,7 +965,7 @@ button {
 
 .calendar-date:hover,
 .calendar-day-selected .calendar-date {
-  color: #fff;
+  color: var(--accent-contrast);
   background: var(--accent);
 }
 
@@ -1512,6 +1513,21 @@ textarea.form-control {
   font-size: 12px;
 }
 
+.route-loading {
+  display: grid;
+  min-height: 100vh;
+  align-content: center;
+  justify-items: center;
+  color: var(--text-soft);
+  font-size: 12px;
+}
+
+.route-loading-spinner {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 4px;
+}
+
 .spinner {
   width: 25px;
   height: 25px;
@@ -1639,7 +1655,7 @@ textarea.form-control {
 .chart-bar {
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--accent), #9aa5ff);
+  background: var(--accent);
 }
 
 .profile-layout {
@@ -2006,19 +2022,13 @@ textarea.form-control {
   min-height: 100vh;
   overflow: hidden;
   color: var(--landing-ink);
-  background:
-    radial-gradient(ellipse at 86% 4%, rgba(15, 92, 77, 0.11), transparent 36%),
-    radial-gradient(ellipse at 12% 24%, rgba(217, 155, 67, 0.08), transparent 32%),
-    var(--app-bg);
+  background: var(--app-bg);
 }
 
 :root[data-theme='dark'] .landing-page {
   --landing-ink: #edf1f2;
   --landing-muted: #a4aeb4;
-  background:
-    radial-gradient(ellipse at 86% 4%, rgba(34, 184, 155, 0.12), transparent 38%),
-    radial-gradient(ellipse at 10% 28%, rgba(244, 196, 104, 0.05), transparent 30%),
-    var(--app-bg);
+  background: var(--app-bg);
 }
 
 .landing-header,
@@ -2093,7 +2103,7 @@ textarea.form-control {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #54b999;
+  background: var(--success);
   box-shadow: 0 0 0 4px rgba(84, 185, 153, 0.13);
 }
 
@@ -2431,9 +2441,7 @@ textarea.form-control {
   padding: 29px 34px;
   border: 1px solid color-mix(in srgb, var(--accent) 23%, var(--border));
   border-radius: 18px;
-  background:
-    radial-gradient(ellipse at 90% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 40%),
-    var(--surface);
+  background: var(--surface);
 }
 
 .landing-cta .eyebrow {
