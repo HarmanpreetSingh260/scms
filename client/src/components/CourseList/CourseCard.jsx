@@ -7,6 +7,8 @@ const CourseCard = ({
   isEnrolled,
   onEnroll,
   userRole,
+  students = [],
+  rostersLoading = false,
   onEdit,
   onDelete,
   busy
@@ -78,6 +80,26 @@ const CourseCard = ({
           >
             {busy ? 'Enrolling…' : isEnrolled ? 'Already enrolled' : !isAvailable ? 'Course full' : 'Enroll in course'}
           </button>
+        )}
+
+        {userRole === 'teacher' && (
+          <section className="course-card-roster" aria-label={`${course.courseName} enrolled students`}>
+            <h3>Enrolled students ({students.length})</h3>
+            {rostersLoading ? (
+              <p className="form-help">Loading student roster…</p>
+            ) : students.length ? (
+              <ul className="admin-course-roster">
+                {students.map((student) => (
+                  <li key={student._id}>
+                    <strong>{student.fullName}</strong>
+                    {` · ${student.email} · ${student.status}`}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="form-help">No students are enrolled in this course.</p>
+            )}
+          </section>
         )}
 
         {canManage && (

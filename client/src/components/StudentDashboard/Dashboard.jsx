@@ -28,6 +28,7 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(true);
   const [busyEnrollment, setBusyEnrollment] = useState('');
   const [error, setError] = useState('');
+  const [rosterError, setRosterError] = useState('');
   const [notice, setNotice] = useState('');
 
   useEffect(() => {
@@ -51,17 +52,21 @@ const Dashboard = () => {
             if (active) setFeeLoadError(feeError);
           }
         } else if (user?.role === 'teacher') {
-          const [result, rosters] = await Promise.all([
-            courseService.getCourses({
-              teacher_id: user._id,
-              limit: 100,
-              sort: 'courseName'
-            }),
-            enrollmentService.getTeacherRosters()
-          ]);
-          if (active) {
-            setCourses(result.courses || []);
-            setCourseRosters(Object.fromEntries(rosters.map((roster) => [roster.courseId, roster.students])));
+          const result = await courseService.getCourses({
+            teacher_id: user._id,
+            limit: 100,
+            sort: 'courseName'
+          });
+          if (active) setCourses(result.courses || []);
+
+          try {
+            const rosters = await enrollmentService.getTeacherRosters();
+            if (active) {
+              setCourseRosters(Object.fromEntries(rosters.map((roster) => [roster.courseId, roster.students])));
+              setRosterError('');
+            }
+          } catch (loadRosterError) {
+            if (active) setRosterError(loadRosterError);
           }
         }
       } catch (loadError) {
@@ -133,6 +138,11 @@ const Dashboard = () => {
 
       {error && <div className="alert alert-error" role="alert">{error}</div>}
       {notice && <div className="alert alert-success" role="status">{notice}</div>}
+      {user?.role === 'teacher' && rosterError && (
+        <div className="alert alert-error" role="alert">
+          Student rosters could not be loaded: {rosterError}
+        </div>
+      )}
 
       {user?.role === 'student' ? (
         <>
@@ -319,18 +329,15 @@ const Dashboard = () => {
                         <td><span className="badge badge-accent">{course.currentEnrollment}/{course.capacity}</span></td>
                         <td>
                           {(courseRosters[course._id] || []).length ? (
-                            <details>
-                              <summary>{courseRosters[course._id].length} students</summary>
-                              <ul className="admin-course-roster">
-                                {courseRosters[course._id].map((student) => (
-                                  <li key={student._id}>
-                                    <strong>{student.fullName}</strong>
-                                    {` · ${student.email} · ${student.status}`}
-                                  </li>
-                                ))}
-                              </ul>
-                            </details>
-                          ) : 'No enrollments'}
+                            <ul className="admin-course-roster">
+                              {courseRosters[course._id].map((student) => (
+                                <li key={student._id}>
+                                  <strong>{student.fullName}</strong>
+                                  {` · ${student.email} · ${student.status}`}
+                                </li>
+                              ))}
+                            </ul>
+                          ) : rosterError ? 'Roster unavailable' : 'No enrollments'}
                         </td>
                       </tr>
                     ))}
