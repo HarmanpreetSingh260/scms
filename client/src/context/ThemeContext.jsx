@@ -3,12 +3,12 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 const ThemeContext = createContext(null);
 
 const getInitialTheme = () => {
-  const savedTheme = localStorage.getItem('scms-theme');
+  const savedTheme = localStorage.getItem('scms-theme-v2');
   if (savedTheme === 'light' || savedTheme === 'dark') {
     return savedTheme;
   }
 
-  return window.matchMedia?.('(prefers-color-scheme: dark)')?.matches ? 'dark' : 'light';
+  return 'dark';
 };
 
 export const ThemeProvider = ({ children }) => {
@@ -16,7 +16,7 @@ export const ThemeProvider = ({ children }) => {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    localStorage.setItem('scms-theme', theme);
+    localStorage.setItem('scms-theme-v2', theme);
   }, [theme]);
 
   const toggleTheme = () => {

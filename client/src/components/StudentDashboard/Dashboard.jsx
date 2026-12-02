@@ -283,11 +283,11 @@ const Dashboard = () => {
             </article>
           </section>
 
-          <section className="card">
+          <section className="teacher-course-section">
             <div className="card-header">
               <div>
                 <h2 className="card-title">Courses I teach</h2>
-                <p className="card-subtitle">Course activity and enrollment capacity</p>
+                <p className="card-subtitle">Course details and enrolled students</p>
               </div>
               <Link to="/courses" className="button button-primary"><Icon name="plus" size={16} /> Add course</Link>
             </div>
@@ -300,32 +300,43 @@ const Dashboard = () => {
                 </div>
               </div>
             ) : (
-              <div className="table-wrap">
-                <table className="data-table">
-                  <thead><tr><th>Course</th><th>Semester</th><th>Schedule</th><th>Enrollment</th><th>Students</th></tr></thead>
-                  <tbody>
-                    {courses.map((course) => (
-                      <tr key={course._id}>
-                        <td><strong>{course.courseName}</strong><br /><span className="course-code">{course.courseCode}</span></td>
-                        <td>{course.semester}</td>
-                        <td>{formatCourseSchedule(course)}</td>
-                        <td><span className="badge badge-accent">{course.currentEnrollment}/{course.capacity}</span></td>
-                        <td>
-                          {course.students?.length ? (
-                            <ul className="admin-course-roster">
-                              {course.students.map((student) => (
-                                <li key={student._id}>
-                                  <strong>{student.fullName}</strong>
-                                  {` · ${student.email} · ${student.status}`}
-                                </li>
-                              ))}
-                            </ul>
-                          ) : 'No enrollments'}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="teacher-course-grid">
+                {courses.map((course) => {
+                  const students = course.students || [];
+                  return (
+                    <article className="teacher-course-card" key={course._id}>
+                      <div className="teacher-course-card-header">
+                        <div>
+                          <span className="course-code">{course.courseCode}</span>
+                          <h3>{course.courseName}</h3>
+                        </div>
+                        <span className="badge badge-accent">Semester {course.semester}</span>
+                      </div>
+                      <div className="teacher-course-meta">
+                        <span>{formatCourseSchedule(course)}</span>
+                        <span className="badge badge-accent">
+                          {course.currentEnrollment}/{course.capacity} enrolled
+                        </span>
+                      </div>
+                      <section className="teacher-course-roster" aria-label={`${course.courseName} enrolled students`}>
+                        <h4>Enrolled students ({students.length})</h4>
+                        {students.length ? (
+                          <ul>
+                            {students.map((student) => (
+                              <li key={student._id}>
+                                <strong>{student.fullName}</strong>
+                                <span>{student.email}</span>
+                                <span className="badge badge-accent">{student.status}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p>No students are enrolled in this course.</p>
+                        )}
+                      </section>
+                    </article>
+                  );
+                })}
               </div>
             )}
           </section>

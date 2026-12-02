@@ -23,8 +23,8 @@
   --accent-contrast: #ffffff;
   --heading-gradient: linear-gradient(135deg, #1b1e1c, #1b1e1c);
   --accent-text-gradient: linear-gradient(135deg, #117a70, #249b8d);
-  --success: #157a5c;
-  --success-soft: #e6f5ef;
+  --success: #117a70;
+  --success-soft: #e5f3f0;
   --warning: #a9690a;
   --warning-soft: #fff4dc;
   --danger: #c74650;
@@ -51,8 +51,8 @@
   --accent-contrast: #081817;
   --heading-gradient: linear-gradient(135deg, #edf0ed, #edf0ed);
   --accent-text-gradient: linear-gradient(135deg, #53d2c4, #2ec4b6);
-  --success: #4ade9a;
-  --success-soft: #152f27;
+  --success: #2ec4b6;
+  --success-soft: #17312f;
   --warning: #f4c468;
   --warning-soft: #362d1c;
   --danger: #ff8f98;
@@ -905,6 +905,105 @@ button {
 .course-card-roster h3 {
   margin: 0;
   color: var(--text);
+  font-size: 12px;
+}
+
+.teacher-course-section {
+  display: grid;
+  gap: 16px;
+}
+
+.teacher-course-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 15px;
+}
+
+.teacher-course-card {
+  display: grid;
+  align-content: start;
+  gap: 15px;
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.teacher-course-card-header,
+.teacher-course-meta {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.teacher-course-card-header h3 {
+  margin: 0;
+  color: var(--text);
+  font-size: 15px;
+}
+
+.teacher-course-meta {
+  align-items: center;
+  color: var(--text-soft);
+  font-size: 12px;
+}
+
+.teacher-course-roster {
+  display: grid;
+  gap: 9px;
+  padding-top: 13px;
+  border-top: 1px solid var(--border);
+}
+
+.teacher-course-roster h4,
+.teacher-course-roster p {
+  margin: 0;
+}
+
+.teacher-course-roster h4 {
+  color: var(--text);
+  font-size: 13px;
+}
+
+.teacher-course-roster ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.teacher-course-roster li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 3px 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: var(--surface-muted);
+  font-size: 12px;
+}
+
+.teacher-course-roster li strong {
+  color: var(--text);
+}
+
+.teacher-course-roster li > span:not(.badge) {
+  grid-column: 1;
+  color: var(--text-soft);
+  overflow-wrap: anywhere;
+}
+
+.teacher-course-roster li .badge {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.teacher-course-roster > p {
+  color: var(--text-faint);
   font-size: 12px;
 }
 
