@@ -30,55 +30,6 @@ exports.getEnrollments = async (req, res) => {
   }
 };
 
-exports.getTeacherRosters = async (req, res) => {
-  try {
-    const supabase = getSupabase();
-    const { data: courses, error: courseError } = await supabase
-      .from('courses')
-      .select('id,course_code')
-      .eq('teacher_id', req.user._id)
-      .order('course_code');
-
-    if (courseError) throw courseError;
-    if (!courses.length) {
-      return res.status(200).json({ success: true, rosters: [] });
-    }
-
-    const courseIds = courses.map((course) => course.id);
-    const { data: enrollments, error: enrollmentError } = await supabase
-      .from('enrollments')
-      .select('id,course_id,enrollment_date,status,student:users!enrollments_student_id_fkey(id,full_name,email)')
-      .in('course_id', courseIds)
-      .order('enrollment_date', { ascending: true });
-
-    if (enrollmentError) throw enrollmentError;
-
-    const enrollmentsByCourse = new Map();
-    for (const enrollment of enrollments) {
-      const roster = enrollmentsByCourse.get(enrollment.course_id) || [];
-      roster.push({
-        _id: enrollment.id,
-        fullName: enrollment.student.full_name,
-        email: enrollment.student.email,
-        status: enrollment.status,
-        enrollmentDate: enrollment.enrollment_date
-      });
-      enrollmentsByCourse.set(enrollment.course_id, roster);
-    }
-
-    res.status(200).json({
-      success: true,
-      rosters: courses.map((course) => ({
-        courseId: course.id,
-        courseCode: course.course_code,
-        students: enrollmentsByCourse.get(course.id) || []
-      }))
-    });
-  } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
-  }
-};
-
 exports.enrollCourse = async (req, res) => {
   try {
     const { courseId } = req.body;

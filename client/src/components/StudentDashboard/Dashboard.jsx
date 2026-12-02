@@ -24,11 +24,9 @@ const Dashboard = () => {
   const [feeLoadError, setFeeLoadError] = useState('');
   const [selectedFeeSemester, setSelectedFeeSemester] = useState(null);
   const [courses, setCourses] = useState([]);
-  const [courseRosters, setCourseRosters] = useState({});
   const [loading, setLoading] = useState(true);
   const [busyEnrollment, setBusyEnrollment] = useState('');
   const [error, setError] = useState('');
-  const [rosterError, setRosterError] = useState('');
   const [notice, setNotice] = useState('');
 
   useEffect(() => {
@@ -58,16 +56,6 @@ const Dashboard = () => {
             sort: 'courseName'
           });
           if (active) setCourses(result.courses || []);
-
-          try {
-            const rosters = await enrollmentService.getTeacherRosters();
-            if (active) {
-              setCourseRosters(Object.fromEntries(rosters.map((roster) => [roster.courseId, roster.students])));
-              setRosterError('');
-            }
-          } catch (loadRosterError) {
-            if (active) setRosterError(loadRosterError);
-          }
         }
       } catch (loadError) {
         if (active) setError(loadError);
@@ -138,11 +126,6 @@ const Dashboard = () => {
 
       {error && <div className="alert alert-error" role="alert">{error}</div>}
       {notice && <div className="alert alert-success" role="status">{notice}</div>}
-      {user?.role === 'teacher' && rosterError && (
-        <div className="alert alert-error" role="alert">
-          Student rosters could not be loaded: {rosterError}
-        </div>
-      )}
 
       {user?.role === 'student' ? (
         <>
@@ -328,16 +311,16 @@ const Dashboard = () => {
                         <td>{formatCourseSchedule(course)}</td>
                         <td><span className="badge badge-accent">{course.currentEnrollment}/{course.capacity}</span></td>
                         <td>
-                          {(courseRosters[course._id] || []).length ? (
+                          {course.students?.length ? (
                             <ul className="admin-course-roster">
-                              {courseRosters[course._id].map((student) => (
+                              {course.students.map((student) => (
                                 <li key={student._id}>
                                   <strong>{student.fullName}</strong>
                                   {` · ${student.email} · ${student.status}`}
                                 </li>
                               ))}
                             </ul>
-                          ) : rosterError ? 'Roster unavailable' : 'No enrollments'}
+                          ) : 'No enrollments'}
                         </td>
                       </tr>
                     ))}

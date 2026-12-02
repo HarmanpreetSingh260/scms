@@ -8,7 +8,6 @@ const CourseCard = ({
   onEnroll,
   userRole,
   students = [],
-  rostersLoading = false,
   onEdit,
   onDelete,
   busy
@@ -85,9 +84,7 @@ const CourseCard = ({
         {userRole === 'teacher' && (
           <section className="course-card-roster" aria-label={`${course.courseName} enrolled students`}>
             <h3>Enrolled students ({students.length})</h3>
-            {rostersLoading ? (
-              <p className="form-help">Loading student roster…</p>
-            ) : students.length ? (
+            {students.length ? (
               <ul className="admin-course-roster">
                 {students.map((student) => (
                   <li key={student._id}>

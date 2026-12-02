@@ -3,6 +3,7 @@ const { mapCourse } = require('../utils/records');
 const { notifyCourseScheduled } = require('../utils/notifications');
 
 const COURSE_SELECT = '*,teacher:users!courses_teacher_id_fkey(id,full_name,email,phone)';
+const TEACHER_COURSE_SELECT = `${COURSE_SELECT},students:enrollments!enrollments_course_id_fkey(id,status,enrollment_date,student:users!enrollments_student_id_fkey(id,full_name,email))`;
 const SORT_COLUMNS = {
   courseCode: 'course_code',
   courseName: 'course_name',
@@ -135,9 +136,10 @@ exports.getCourses = async (req, res) => {
       semester = String(profile.semester);
     }
 
+    const isTeacher = req.user.role === 'teacher';
     let query = supabase
       .from('courses')
-      .select(COURSE_SELECT, { count: 'exact' })
+      .select(isTeacher ? TEACHER_COURSE_SELECT : COURSE_SELECT, { count: 'exact' })
       .eq('is_active', true);
 
     if (search) {
@@ -158,7 +160,9 @@ exports.getCourses = async (req, res) => {
       query = query.eq('semester', semesterNumber);
     }
 
-    if (teacher_id) {
+    if (isTeacher) {
+      query = query.eq('teacher_id', req.user._id);
+    } else if (teacher_id) {
       query = query.eq('teacher_id', teacher_id);
     }
 
@@ -187,7 +191,18 @@ exports.getCourses = async (req, res) => {
       total,
       page,
       pages: Math.ceil(total / limit),
-      courses: courses.map(mapCourse)
+      courses: courses.map((course) => ({
+        ...mapCourse(course),
+        ...(isTeacher ? {
+          students: (course.students || []).map((enrollment) => ({
+            _id: enrollment.student.id,
+            fullName: enrollment.student.full_name,
+            email: enrollment.student.email,
+            status: enrollment.status,
+            enrollmentDate: enrollment.enrollment_date
+          }))
+        } : {})
+      }))
     });
   } catch (error) {
     res.status(500).json({

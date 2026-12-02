@@ -281,9 +281,6 @@ const CourseList = () => {
   const [courses, setCourses] = useState([]);
   const [teachers, setTeachers] = useState([]);
   const [enrolledCourseIds, setEnrolledCourseIds] = useState([]);
-  const [teacherRosters, setTeacherRosters] = useState({});
-  const [rostersLoading, setRostersLoading] = useState(false);
-  const [rosterError, setRosterError] = useState('');
   const [filters, setFilters] = useState({ search: '', semester: '', sort: 'courseName' });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -337,33 +334,6 @@ const CourseList = () => {
 
     return () => { active = false; };
   }, [user?.role]);
-
-  useEffect(() => {
-    let active = true;
-    if (user?.role !== 'teacher') {
-      setTeacherRosters({});
-      setRostersLoading(false);
-      setRosterError('');
-      return () => { active = false; };
-    }
-
-    setRostersLoading(true);
-    setRosterError('');
-    enrollmentService.getTeacherRosters()
-      .then((rosters) => {
-        if (active) {
-          setTeacherRosters(Object.fromEntries(rosters.map((roster) => [roster.courseId, roster.students])));
-        }
-      })
-      .catch((requestError) => {
-        if (active) setRosterError(requestError);
-      })
-      .finally(() => {
-        if (active) setRostersLoading(false);
-      });
-
-    return () => { active = false; };
-  }, [user?._id, user?.role]);
 
   useEffect(() => {
     let active = true;
@@ -516,11 +486,6 @@ const CourseList = () => {
 
       {error && <div className="alert alert-error" role="alert">{error}</div>}
       {notice && <div className="alert alert-success" role="status">{notice}</div>}
-      {user?.role === 'teacher' && rosterError && (
-        <div className="alert alert-error" role="alert">
-          Student rosters could not be loaded: {rosterError}
-        </div>
-      )}
 
       <div className="course-list-toolbar">
         <label className="search-control">
@@ -584,8 +549,7 @@ const CourseList = () => {
               course={course}
               isEnrolled={enrolledCourseIds.includes(course._id)}
               userRole={user?.role}
-              students={teacherRosters[course._id] || []}
-              rostersLoading={rostersLoading}
+              students={course.students || []}
               busy={busyCourse === course._id}
               onEnroll={handleEnroll}
               onEdit={openEditForm}
