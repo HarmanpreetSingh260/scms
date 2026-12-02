@@ -5,6 +5,7 @@ const {
   getStatistics,
   getAcademicOverview,
   getUserDetails,
+  assignStudentSemester,
   assignStudentToCourse,
   assignCourseToTeacher,
   updateUserRole,
@@ -21,6 +22,7 @@ router.get('/teachers', getAllTeachers);
 router.get('/statistics', getStatistics);
 router.get('/academic-overview', getAcademicOverview);
 router.get('/users/:id/details', getUserDetails);
+router.put('/students/:studentId/semester', assignStudentSemester);
 router.post('/enrollments', assignStudentToCourse);
 router.put('/teachers/:teacherId/courses/:courseId', assignCourseToTeacher);
 router.put('/users/:id/role', updateUserRole);

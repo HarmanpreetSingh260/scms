@@ -43,6 +43,15 @@ const adminService = {
     }
   },
 
+  assignStudentSemester: async (studentId, semester) => {
+    try {
+      const response = await axios.put(`${API_URL}/admin/students/${studentId}/semester`, { semester });
+      return response.data;
+    } catch (error) {
+      throw getErrorMessage(error, 'Failed to assign student semester');
+    }
+  },
+
   assignCourseToTeacher: async (teacherId, courseId) => {
     try {
       const response = await axios.put(`${API_URL}/admin/teachers/${teacherId}/courses/${courseId}`);

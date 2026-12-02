@@ -112,6 +112,8 @@ Run `server/supabase/migrations/calendar_events.sql` after the fees migration to
 
 Run `server/supabase/migrations/profile_details.sql` to add optional date of birth and student college/university and URN fields to existing installations.
 
+Run `server/supabase/migrations/student_semester_assignment.sql` on existing installations to restrict course enrollments to the student's administrator-assigned semester. Admins assign the semester from the student's administration record; students can browse courses and submit fees only for that semester.
+
 2. Navigate to the server directory:
 ```bash
 cd server
@@ -193,14 +195,15 @@ Frontend will run on `http://localhost:5173`
 - `GET /api/admin/statistics` - Get system statistics
 - `GET /api/admin/academic-overview` - Get student profiles, faculty assignments, enrollments, results, events, and deadlines (admin)
 - `GET /api/admin/users/:id/details` - Get a student's academic record or a teacher's profile, courses, and rosters (admin)
-- `POST /api/admin/enrollments` - Assign an active student to an active course matching the selected semester
+- `PUT /api/admin/students/:studentId/semester` - Assign an active student to a semester (admin)
+- `POST /api/admin/enrollments` - Assign an active student to a course in their assigned semester (admin)
 - `PUT /api/admin/teachers/:teacherId/courses/:courseId` - Assign or reassign an active course to a teacher (admin)
 - `PUT /api/admin/users/:id/role` - Update user role
 - `DELETE /api/admin/users/:id` - Delete user
 
 ### Fees
-- `GET /api/fees` - Get fee schedules and payment status for the student's enrolled semesters
-- `POST /api/fees/:semester/payments` - Submit an external payment reference for admin verification
+- `GET /api/fees` - Get the fee schedule and payment status for the student's assigned semester
+- `POST /api/fees/:semester/payments` - Submit an external payment reference for the assigned semester
 - `GET /api/fees/admin/overview` - Get semester fee settings and pending payment references (admin)
 - `PUT /api/fees/admin/semesters/:semester` - Set a semester fee (admin)
 - `PUT /api/fees/admin/payments/:paymentId/review` - Verify or reject a payment reference (admin)

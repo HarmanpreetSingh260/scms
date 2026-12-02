@@ -42,6 +42,26 @@ exports.enrollCourse = async (req, res) => {
     }
 
     const supabase = getSupabase();
+    const [courseResult, profileResult] = await Promise.all([
+      supabase.from('courses').select('semester,is_active').eq('id', courseId).maybeSingle(),
+      supabase.from('student_profiles').select('semester').eq('user_id', req.user._id).maybeSingle()
+    ]);
+
+    if (courseResult.error) throw courseResult.error;
+    if (profileResult.error) throw profileResult.error;
+    if (!profileResult.data?.semester) {
+      return res.status(403).json({
+        success: false,
+        message: 'An administrator must assign your semester before you can enroll'
+      });
+    }
+    if (!courseResult.data?.is_active || courseResult.data.semester !== profileResult.data.semester) {
+      return res.status(403).json({
+        success: false,
+        message: 'You can only enroll in courses from your assigned semester'
+      });
+    }
+
     const { data: result, error } = await supabase.rpc('enroll_course', {
       p_student_id: req.user._id,
       p_course_id: courseId
@@ -64,6 +84,12 @@ exports.enrollCourse = async (req, res) => {
         return res.status(400).json({
           success: false,
           message: 'Course is at full capacity'
+        });
+      }
+      if (error.code === 'P0003') {
+        return res.status(403).json({
+          success: false,
+          message: 'You can only enroll in courses from your assigned semester'
         });
       }
       throw error;

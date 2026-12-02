@@ -268,7 +268,8 @@ exports.login = async (req, res) => {
 
 exports.getProfile = async (req, res) => {
   try {
-    const { data: user, error } = await getSupabase()
+    const supabase = getSupabase();
+    const { data: user, error } = await supabase
       .from('users')
       .select('id,email,full_name,role,phone,avatar,bio,created_at,date_of_birth,college_name,urn')
       .eq('id', req.user._id)
@@ -284,9 +285,21 @@ exports.getProfile = async (req, res) => {
       });
     }
 
+    let semester = null;
+    if (user.role === 'student') {
+      const { data: profile, error: profileError } = await supabase
+        .from('student_profiles')
+        .select('semester')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (profileError) throw profileError;
+      semester = profile?.semester ?? null;
+    }
+
     res.status(200).json({
       success: true,
-      user: profileUser(user)
+      user: { ...profileUser(user), ...(user.role === 'student' ? { semester } : {}) }
     });
   } catch (error) {
     res.status(500).json({

@@ -109,9 +109,31 @@ const pagination = (query) => {
 
 exports.getCourses = async (req, res) => {
   try {
-    const { search, semester, teacher_id, sort } = req.query;
+    const { search, teacher_id, sort } = req.query;
     const { page, limit, from } = pagination(req.query);
     const supabase = getSupabase();
+    let semester = req.query.semester;
+
+    if (req.user.role === 'student') {
+      const { data: profile, error: profileError } = await supabase
+        .from('student_profiles')
+        .select('semester')
+        .eq('user_id', req.user._id)
+        .maybeSingle();
+
+      if (profileError) throw profileError;
+      if (!profile?.semester) {
+        return res.status(200).json({
+          success: true,
+          count: 0,
+          total: 0,
+          page,
+          pages: 0,
+          courses: []
+        });
+      }
+      semester = String(profile.semester);
+    }
 
     let query = supabase
       .from('courses')
@@ -177,7 +199,8 @@ exports.getCourses = async (req, res) => {
 
 exports.getCourseById = async (req, res) => {
   try {
-    const { data: course, error } = await getSupabase()
+    const supabase = getSupabase();
+    const { data: course, error } = await supabase
       .from('courses')
       .select(COURSE_SELECT)
       .eq('id', req.params.id)
@@ -191,6 +214,21 @@ exports.getCourseById = async (req, res) => {
         success: false,
         message: 'Course not found'
       });
+    }
+    if (req.user.role === 'student') {
+      const { data: profile, error: profileError } = await supabase
+        .from('student_profiles')
+        .select('semester')
+        .eq('user_id', req.user._id)
+        .maybeSingle();
+
+      if (profileError) throw profileError;
+      if (!profile?.semester || course.semester !== profile.semester) {
+        return res.status(403).json({
+          success: false,
+          message: 'This course is outside your assigned semester'
+        });
+      }
     }
 
     res.status(200).json({

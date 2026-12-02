@@ -287,6 +287,7 @@ as $$
 declare
   selected_course public.courses%rowtype;
   new_enrollment public.enrollments%rowtype;
+  assigned_semester smallint;
 begin
   select * into selected_course
   from public.courses
@@ -299,6 +300,15 @@ begin
 
   if selected_course.current_enrollment >= selected_course.capacity then
     raise exception 'Course is at full capacity' using errcode = 'P0001';
+  end if;
+
+  select semester into assigned_semester
+  from public.student_profiles
+  where user_id = p_student_id
+  for update;
+
+  if not found or assigned_semester is null or assigned_semester <> selected_course.semester then
+    raise exception 'Course is outside the student assigned semester' using errcode = 'P0003';
   end if;
 
   insert into public.enrollments (student_id, course_id)

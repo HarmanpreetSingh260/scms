@@ -406,6 +406,44 @@ exports.getAllTeachers = async (req, res) => {
   }
 };
 
+exports.assignStudentSemester = async (req, res) => {
+  try {
+    const semester = Number(req.body?.semester);
+    if (!Number.isInteger(semester) || semester < 1 || semester > 8) {
+      return res.status(400).json({ success: false, message: 'Select a valid semester' });
+    }
+
+    const supabase = getSupabase();
+    const { data: student, error: studentError } = await supabase
+      .from('users')
+      .select('id,role,is_active')
+      .eq('id', req.params.studentId)
+      .maybeSingle();
+
+    if (studentError) throw studentError;
+    if (!student || student.role !== 'student') {
+      return res.status(404).json({ success: false, message: 'Student not found' });
+    }
+    if (!student.is_active) {
+      return res.status(400).json({ success: false, message: 'Cannot assign a semester to an inactive student account' });
+    }
+
+    const { error } = await supabase
+      .from('student_profiles')
+      .upsert({ user_id: student.id, semester }, { onConflict: 'user_id' });
+
+    if (error) throw error;
+
+    res.status(200).json({
+      success: true,
+      message: `Student assigned to semester ${semester}`,
+      semester
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
 exports.getStatistics = async (req, res) => {
   try {
     const supabase = getSupabase();
@@ -492,6 +530,13 @@ exports.assignStudentToCourse = async (req, res) => {
         message: `Select a course from semester ${semester}`
       });
     }
+    if (!profile || profile.semester !== semester) {
+      return res.status(400).json({
+        success: false,
+        message: 'Assign the student to this semester before assigning a course'
+      });
+    }
+
     const { data: enrollmentData, error } = await supabase.rpc('enroll_course', {
       p_student_id: student.id,
       p_course_id: course.id
@@ -507,30 +552,16 @@ exports.assignStudentToCourse = async (req, res) => {
       if (error.code === 'P0001') {
         return res.status(400).json({ success: false, message: 'Course is at full capacity' });
       }
+      if (error.code === 'P0003') {
+        return res.status(400).json({
+          success: false,
+          message: 'Assign the student to this semester before assigning a course'
+        });
+      }
       throw error;
     }
     const enrollment = Array.isArray(enrollmentData) ? enrollmentData[0] : enrollmentData;
     if (!enrollment?.id) throw new Error('Course assignment was not returned by the database');
-
-    const profileWrite = profile
-      ? profile.semester === semester
-        ? { error: null }
-        : await supabase.from('student_profiles')
-          .update({ semester })
-          .eq('user_id', student.id)
-      : await supabase.from('student_profiles')
-        .insert({ user_id: student.id, semester });
-
-    if (profileWrite.error) {
-      const { error: rollbackError } = await supabase
-        .from('enrollments')
-        .delete()
-        .eq('id', enrollment.id);
-      if (rollbackError) {
-        throw new Error(`Could not update the student's semester (${profileWrite.error.message}) or roll back the course assignment (${rollbackError.message})`);
-      }
-      throw profileWrite.error;
-    }
 
     if (course.class_days?.length) {
       await notifyCourseScheduleToUser(course, student.id);

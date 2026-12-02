@@ -217,6 +217,7 @@ const AdminDashboard = () => {
 
   const handleAssignCourse = async (event) => {
     event.preventDefault();
+    if (!allocationStudentId || !allocationSemester || !allocationCourseId) return;
     setAllocationBusy(true);
     setAllocationError('');
     setAllocationNotice('');
@@ -386,26 +387,10 @@ const AdminDashboard = () => {
                 ))}
               </select>
             </label>
-            <label className="form-field">
-              <span className="form-label">Semester *</span>
-              <select
-                className="form-control"
-                value={allocationSemester}
-                onChange={(event) => {
-                  setAllocationSemester(event.target.value);
-                  setAllocationCourseId('');
-                  setAllocationError('');
-                  setAllocationNotice('');
-                }}
-                required
-                disabled={!allocationStudentId}
-              >
-                <option value="">Select semester</option>
-                {[1, 2, 3, 4, 5, 6, 7, 8].map((semester) => (
-                  <option key={semester} value={semester}>Semester {semester}</option>
-                ))}
-              </select>
-            </label>
+            <div className="form-field">
+              <span className="form-label">Assigned semester</span>
+              <strong>{allocationSemester ? `Semester ${allocationSemester}` : 'Assign a semester in the student record first'}</strong>
+            </div>
             <label className="form-field">
               <span className="form-label">Course *</span>
               <select
@@ -429,7 +414,7 @@ const AdminDashboard = () => {
             </label>
             <div className="form-field form-field-full">
               <p className="form-help">
-                The selected semester must match the course. Choosing a different semester updates the student&apos;s academic profile.
+                Students can only be assigned courses from their administrator-assigned semester. Update the semester in the student record first.
               </p>
               <button
                 type="submit"

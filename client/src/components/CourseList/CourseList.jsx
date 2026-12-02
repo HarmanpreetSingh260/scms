@@ -3,6 +3,7 @@ import { useAuth } from '../../context/AuthContext';
 import courseService from '../../services/courseService';
 import enrollmentService from '../../services/enrollmentService';
 import adminService from '../../services/adminService';
+import authService from '../../services/authService';
 import Icon from '../Common/Icon';
 import CourseCard from './CourseCard';
 
@@ -275,6 +276,8 @@ const CourseForm = ({ course, onClose, onSave, saving, error, userRole, teachers
 
 const CourseList = () => {
   const { user } = useAuth();
+  const [assignedSemester, setAssignedSemester] = useState(null);
+  const [assignedSemesterLoaded, setAssignedSemesterLoaded] = useState(user?.role !== 'student');
   const [courses, setCourses] = useState([]);
   const [teachers, setTeachers] = useState([]);
   const [enrolledCourseIds, setEnrolledCourseIds] = useState([]);
@@ -289,6 +292,29 @@ const CourseList = () => {
   const [formError, setFormError] = useState('');
   const [busyCourse, setBusyCourse] = useState('');
   const canManage = user?.role === 'teacher' || user?.role === 'admin';
+
+  useEffect(() => {
+    let active = true;
+    if (user?.role !== 'student') {
+      setAssignedSemester(null);
+      setAssignedSemesterLoaded(true);
+      return () => { active = false; };
+    }
+
+    setAssignedSemesterLoaded(false);
+    authService.getProfile()
+      .then((profile) => {
+        if (active) setAssignedSemester(profile.semester || null);
+      })
+      .catch((requestError) => {
+        if (active) setError(requestError);
+      })
+      .finally(() => {
+        if (active) setAssignedSemesterLoaded(true);
+      });
+
+    return () => { active = false; };
+  }, [user?._id, user?.role]);
 
   useEffect(() => {
     let active = true;
@@ -311,11 +337,19 @@ const CourseList = () => {
 
   useEffect(() => {
     let active = true;
+    if (user?.role === 'student' && !assignedSemesterLoaded) return () => { active = false; };
+    if (user?.role === 'student' && !assignedSemester) {
+      setCourses([]);
+      setLoading(false);
+      return () => { active = false; };
+    }
+
     const timer = window.setTimeout(async () => {
       setLoading(true);
       setError('');
       try {
         const query = { ...filters, limit: 100 };
+        if (user?.role === 'student') query.semester = assignedSemester;
         if (user?.role === 'teacher') query.teacher_id = user._id;
         const result = await courseService.getCourses(query);
         if (active) setCourses(result.courses || []);
@@ -330,7 +364,7 @@ const CourseList = () => {
       active = false;
       window.clearTimeout(timer);
     };
-  }, [filters, user?._id, user?.role]);
+  }, [filters, assignedSemester, assignedSemesterLoaded, user?._id, user?.role]);
 
   useEffect(() => {
     let active = true;
@@ -468,11 +502,17 @@ const CourseList = () => {
         <select
           className="form-control"
           aria-label="Filter by semester"
-          value={filters.semester}
+          value={user?.role === 'student' ? assignedSemester || '' : filters.semester}
           onChange={(event) => updateFilter('semester', event.target.value)}
+          disabled={user?.role === 'student'}
         >
-          <option value="">All semesters</option>
-          {[1, 2, 3, 4, 5, 6, 7, 8].map((semester) => <option key={semester} value={semester}>Semester {semester}</option>)}
+          {user?.role !== 'student' && <option value="">All semesters</option>}
+          {user?.role === 'student' && !assignedSemester && <option value="">Semester not assigned</option>}
+          {(user?.role === 'student' && assignedSemester
+            ? [assignedSemester]
+            : [1, 2, 3, 4, 5, 6, 7, 8]).map((semester) => (
+            <option key={semester} value={semester}>Semester {semester}</option>
+          ))}
         </select>
         <select
           className="form-control"
@@ -494,7 +534,11 @@ const CourseList = () => {
           <div>
             <span className="empty-state-icon"><Icon name="search" /></span>
             <h3>No courses found</h3>
-            <p>{filters.search || filters.semester ? 'Try adjusting your search or semester filter.' : 'Courses will appear here once they are added to the catalog.'}</p>
+            <p>{user?.role === 'student' && !assignedSemester
+              ? 'An administrator must assign your semester before you can browse or enroll in courses.'
+              : filters.search || filters.semester
+                ? 'Try adjusting your search or semester filter.'
+                : 'Courses will appear here once they are added to the catalog.'}</p>
           </div>
         </div>
       ) : (

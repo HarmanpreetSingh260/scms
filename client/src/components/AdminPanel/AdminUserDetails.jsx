@@ -58,7 +58,7 @@ const AdminUserDetails = () => {
 
   const handleAssignCourse = async (event) => {
     event.preventDefault();
-    if (!details || !courseId) return;
+    if (!details || !courseId || (details.user.role === 'student' && !semester)) return;
 
     const course = assignableCourses.find((item) => item._id === courseId);
     if (details.user.role === 'teacher' && course?.teacher
@@ -79,6 +79,24 @@ const AdminUserDetails = () => {
       }
       setCourseId('');
       await loadDetails();
+    } catch (requestError) {
+      setError(requestError);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleAssignSemester = async (event) => {
+    event.preventDefault();
+    if (!details || !semester) return;
+
+    setSaving(true);
+    setError('');
+    setNotice('');
+    try {
+      await adminService.assignStudentSemester(details.user._id, Number(semester));
+      await loadDetails();
+      setNotice(`Student assigned to semester ${semester}.`);
     } catch (requestError) {
       setError(requestError);
     } finally {
@@ -147,20 +165,16 @@ const AdminUserDetails = () => {
         </div>
       </section>
 
-      <section className="card admin-user-assignment">
-        <div className="card-header">
-          <div>
-            <h2 className="card-title">Assign a course</h2>
-            <p className="card-subtitle">
-              {isStudent
-                ? 'Select a semester and an active course from that semester.'
-                : 'Assign an active course to this teacher. Reassigning changes the course owner.'}
-            </p>
+      {isStudent && (
+        <section className="card admin-user-assignment">
+          <div className="card-header">
+            <div>
+              <h2 className="card-title">Assign academic semester</h2>
+              <p className="card-subtitle">The student can browse courses and submit fees for this semester only.</p>
+            </div>
           </div>
-        </div>
-        <div className="card-body">
-          <form className="form-grid" onSubmit={handleAssignCourse}>
-            {isStudent && (
+          <div className="card-body">
+            <form className="form-grid" onSubmit={handleAssignSemester}>
               <label className="form-field">
                 <span className="form-label">Semester *</span>
                 <select
@@ -168,7 +182,6 @@ const AdminUserDetails = () => {
                   value={semester}
                   onChange={(event) => {
                     setSemester(event.target.value);
-                    setCourseId('');
                     setError('');
                     setNotice('');
                   }}
@@ -180,6 +193,34 @@ const AdminUserDetails = () => {
                   ))}
                 </select>
               </label>
+              <div className="form-field">
+                <button type="submit" className="button button-primary" disabled={saving || !semester}>
+                  {saving ? 'Saving...' : 'Assign semester'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+      )}
+
+      <section className="card admin-user-assignment">
+        <div className="card-header">
+          <div>
+            <h2 className="card-title">Assign a course</h2>
+            <p className="card-subtitle">
+              {isStudent
+                ? `Assign an active course from ${semester ? `semester ${semester}` : 'the student’s assigned semester'}.`
+                : 'Assign an active course to this teacher. Reassigning changes the course owner.'}
+            </p>
+          </div>
+        </div>
+        <div className="card-body">
+          <form className="form-grid" onSubmit={handleAssignCourse}>
+            {isStudent && (
+              <div className="form-field">
+                <span className="form-label">Assigned semester</span>
+                <strong>{semester ? `Semester ${semester}` : 'Not assigned'}</strong>
+              </div>
             )}
             <label className="form-field">
               <span className="form-label">Course *</span>
@@ -190,7 +231,7 @@ const AdminUserDetails = () => {
                 required
                 disabled={isStudent && !semester}
               >
-                <option value="">{assignableCourses.length ? 'Select a course' : 'No available courses'}</option>
+                <option value="">{!semester && isStudent ? 'Assign a semester first' : assignableCourses.length ? 'Select a course' : 'No available courses'}</option>
                 {assignableCourses.map((course) => (
                   <option key={course._id} value={course._id}>
                     {course.courseCode} - {course.courseName} (Semester {course.semester})
@@ -201,9 +242,9 @@ const AdminUserDetails = () => {
             </label>
             <div className="form-field form-field-full">
               {isStudent && (
-                <p className="form-help">Assigning a course updates this student&apos;s academic semester to the selected semester.</p>
+                <p className="form-help">A course assignment does not change the student&apos;s assigned semester.</p>
               )}
-              <button type="submit" className="button button-primary" disabled={saving || !courseId}>
+              <button type="submit" className="button button-primary" disabled={saving || !courseId || (isStudent && !semester)}>
                 {saving ? 'Assigning...' : 'Assign course'}
               </button>
             </div>

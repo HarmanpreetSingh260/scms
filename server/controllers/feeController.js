@@ -32,27 +32,22 @@ const mapPayment = (payment) => ({
 exports.getStudentFees = async (req, res) => {
   try {
     const supabase = getSupabase();
-    const { data: enrollments, error: enrollmentError } = await supabase
-      .from('enrollments')
-      .select('course:courses!enrollments_course_id_fkey(semester)')
-      .eq('student_id', req.user._id);
+    const { data: profile, error: profileError } = await supabase
+      .from('student_profiles')
+      .select('semester')
+      .eq('user_id', req.user._id)
+      .maybeSingle();
 
-    if (enrollmentError) {
-      throw enrollmentError;
-    }
-
-    const semesters = [...new Set(
-      enrollments.map((enrollment) => enrollment.course?.semester).filter(Boolean)
-    )].sort((a, b) => a - b);
-
-    if (semesters.length === 0) {
+    if (profileError) throw profileError;
+    if (!profile?.semester) {
       return res.status(200).json({ success: true, fees: [] });
     }
+    const semester = profile.semester;
 
     const [feeResult, paymentResult] = await Promise.all([
-      supabase.from('semester_fees').select('semester,amount,due_at').in('semester', semesters),
+      supabase.from('semester_fees').select('semester,amount,due_at').eq('semester', semester),
       supabase.from('semester_fee_payments').select(PAYMENT_SELECT)
-        .eq('student_id', req.user._id).in('semester', semesters)
+        .eq('student_id', req.user._id).eq('semester', semester)
     ]);
 
     if (feeResult.error) throw feeResult.error;
@@ -65,12 +60,12 @@ exports.getStudentFees = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      fees: semesters.map((semester) => ({
+      fees: [{
         semester,
         amount: feeBySemester.get(semester)?.amount ?? null,
         dueAt: feeBySemester.get(semester)?.due_at ?? null,
         payment: paymentBySemester.get(semester) || null
-      }))
+      }]
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -96,33 +91,17 @@ exports.submitPayment = async (req, res) => {
     }
 
     const supabase = getSupabase();
-    const { data: enrollments, error: enrollmentError } = await supabase
-      .from('enrollments')
-      .select('course_id')
-      .eq('student_id', req.user._id);
-
-    if (enrollmentError) throw enrollmentError;
-    const courseIds = enrollments.map((enrollment) => enrollment.course_id);
-    if (courseIds.length === 0) {
-      return res.status(403).json({
-        success: false,
-        message: 'You must be enrolled in a course in this semester to submit a fee payment'
-      });
-    }
-
-    const { data: enrolledCourse, error: courseError } = await supabase
-      .from('courses')
-      .select('id')
-      .in('id', courseIds)
-      .eq('semester', semester)
-      .limit(1)
+    const { data: profile, error: profileError } = await supabase
+      .from('student_profiles')
+      .select('semester')
+      .eq('user_id', req.user._id)
       .maybeSingle();
 
-    if (courseError) throw courseError;
-    if (!enrolledCourse) {
+    if (profileError) throw profileError;
+    if (!profile?.semester || profile.semester !== semester) {
       return res.status(403).json({
         success: false,
-        message: 'You must be enrolled in a course in this semester to submit a fee payment'
+        message: 'You can only submit a fee payment for your assigned semester'
       });
     }
 

@@ -78,6 +78,7 @@ const Dashboard = () => {
   );
   const totalSeats = courses.reduce((sum, course) => sum + (Number(course.capacity) || 0), 0);
   const usedSeats = courses.reduce((sum, course) => sum + (Number(course.currentEnrollment) || 0), 0);
+  const assignedSemester = Object.keys(feesBySemester).map(Number)[0] || null;
 
   if (user?.role === 'admin') {
     return <Navigate to="/admin" replace />;
@@ -159,6 +160,32 @@ const Dashboard = () => {
           <section className="card">
             <div className="card-header">
               <div>
+                <h2 className="card-title">Semester fees</h2>
+                <p className="card-subtitle">
+                  {assignedSemester
+                    ? `View or pay the fee for your assigned semester ${assignedSemester}.`
+                    : 'An administrator must assign your semester before fees are available.'}
+                </p>
+              </div>
+              {assignedSemester && (
+                <button
+                  type="button"
+                  className="button button-primary"
+                  onClick={() => setSelectedFeeSemester(assignedSemester)}
+                  disabled={!feesBySemester[assignedSemester]}
+                >
+                  {feesBySemester[assignedSemester]?.payment?.status === 'paid'
+                    || feesBySemester[assignedSemester]?.payment?.status === 'pending'
+                    ? 'View fees'
+                    : 'Pay fees'}
+                </button>
+              )}
+            </div>
+          </section>
+
+          <section className="card">
+            <div className="card-header">
+              <div>
                 <h2 className="card-title">My courses</h2>
                 <p className="card-subtitle">Your current and completed enrollments</p>
               </div>
@@ -176,7 +203,6 @@ const Dashboard = () => {
               <div className="course-grid card-body">
                 {enrollments.map((enrollment) => {
                   const course = enrollment.courseId || {};
-                  const courseFee = feesBySemester[course.semester];
                   return (
                     <article className="course-card" key={enrollment._id}>
                       <div className="course-card-top">
@@ -196,21 +222,8 @@ const Dashboard = () => {
                           <div><span className="course-fact-label">Enrolled</span><span className="course-fact-value">{enrollment.enrollmentDate ? new Date(enrollment.enrollmentDate).toLocaleDateString() : '—'}</span></div>
                           <div><span className="course-fact-label">Semester</span><span className="course-fact-value">{course.semester || '—'}</span></div>
                         </div>
-                        <div className="course-actions">
-                          <button
-                            type="button"
-                            className="button button-secondary"
-                            onClick={() => setSelectedFeeSemester(course.semester)}
-                            disabled={!course.semester || !courseFee}
-                          >
-                            {!courseFee && feeLoadError
-                              ? 'Fees unavailable'
-                              : courseFee?.payment?.status === 'paid'
-                                || courseFee?.payment?.status === 'pending'
-                              ? 'View fees'
-                              : 'Pay fees'}
-                          </button>
-                          {enrollment.status !== 'completed' && (
+                        {enrollment.status !== 'completed' && (
+                          <div className="course-actions">
                             <button
                               type="button"
                               className="button button-secondary"
@@ -219,8 +232,8 @@ const Dashboard = () => {
                             >
                               {busyEnrollment === enrollment._id ? 'Updating…' : 'Unenroll'}
                             </button>
-                          )}
-                        </div>
+                          </div>
+                        )}
                       </div>
                     </article>
                   );
