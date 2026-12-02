@@ -185,6 +185,7 @@ Frontend will run on `http://localhost:5173`
 
 ### Enrollments
 - `GET /api/enrollments` - Get user enrollments
+- `GET /api/enrollments/my-course-rosters` - Get enrolled student names and statuses for the authenticated teacher's courses (teacher)
 - `POST /api/enrollments` - Enroll in course
 - `DELETE /api/enrollments/:id` - Unenroll from course
 - `PUT /api/enrollments/:id/grade` - Assign grade

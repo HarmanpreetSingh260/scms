@@ -24,6 +24,7 @@ const Dashboard = () => {
   const [feeLoadError, setFeeLoadError] = useState('');
   const [selectedFeeSemester, setSelectedFeeSemester] = useState(null);
   const [courses, setCourses] = useState([]);
+  const [courseRosters, setCourseRosters] = useState({});
   const [loading, setLoading] = useState(true);
   const [busyEnrollment, setBusyEnrollment] = useState('');
   const [error, setError] = useState('');
@@ -50,12 +51,18 @@ const Dashboard = () => {
             if (active) setFeeLoadError(feeError);
           }
         } else if (user?.role === 'teacher') {
-          const result = await courseService.getCourses({
-            teacher_id: user._id,
-            limit: 100,
-            sort: 'courseName'
-          });
-          if (active) setCourses(result.courses || []);
+          const [result, rosters] = await Promise.all([
+            courseService.getCourses({
+              teacher_id: user._id,
+              limit: 100,
+              sort: 'courseName'
+            }),
+            enrollmentService.getTeacherRosters()
+          ]);
+          if (active) {
+            setCourses(result.courses || []);
+            setCourseRosters(Object.fromEntries(rosters.map((roster) => [roster.courseId, roster.students])));
+          }
         }
       } catch (loadError) {
         if (active) setError(loadError);
@@ -302,7 +309,7 @@ const Dashboard = () => {
             ) : (
               <div className="table-wrap">
                 <table className="data-table">
-                  <thead><tr><th>Course</th><th>Semester</th><th>Schedule</th><th>Enrollment</th></tr></thead>
+                  <thead><tr><th>Course</th><th>Semester</th><th>Schedule</th><th>Enrollment</th><th>Students</th></tr></thead>
                   <tbody>
                     {courses.map((course) => (
                       <tr key={course._id}>
@@ -310,6 +317,21 @@ const Dashboard = () => {
                         <td>{course.semester}</td>
                         <td>{formatCourseSchedule(course)}</td>
                         <td><span className="badge badge-accent">{course.currentEnrollment}/{course.capacity}</span></td>
+                        <td>
+                          {(courseRosters[course._id] || []).length ? (
+                            <details>
+                              <summary>{courseRosters[course._id].length} students</summary>
+                              <ul className="admin-course-roster">
+                                {courseRosters[course._id].map((student) => (
+                                  <li key={student._id}>
+                                    <strong>{student.fullName}</strong>
+                                    {` · ${student.email} · ${student.status}`}
+                                  </li>
+                                ))}
+                              </ul>
+                            </details>
+                          ) : 'No enrollments'}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
