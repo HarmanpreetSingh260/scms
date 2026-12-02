@@ -915,6 +915,14 @@ button {
   background: var(--success);
 }
 
+.calendar-dot-attendance {
+  background: var(--danger);
+}
+
+.calendar-dot-fee {
+  background: var(--warning);
+}
+
 .calendar-grid {
   display: grid;
   min-width: 720px;
@@ -1014,6 +1022,16 @@ button {
 .calendar-item-assignment {
   color: var(--success);
   background: var(--success-soft);
+}
+
+.calendar-item-attendance {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.calendar-item-fee {
+  color: var(--warning);
+  background: var(--warning-soft);
 }
 
 .calendar-more {

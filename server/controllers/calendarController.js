@@ -92,29 +92,81 @@ exports.getCalendar = async (req, res) => {
 
     const supabase = getSupabase();
     const courseIds = await courseIdsForUser(req.user);
-    if (!courseIds.length) {
-      return res.status(200).json({ success: true, courses: [], events: [], assignments: [] });
+    const emptyResult = Promise.resolve({ data: [], error: null });
+    const fromIso = from.toISOString();
+    const toIso = to.toISOString();
+
+    let feeQuery = supabase.from('semester_fees').select('semester,amount,due_at')
+      .not('due_at', 'is', null)
+      .gte('due_at', fromIso)
+      .lt('due_at', toIso);
+    if (req.user.role === 'student') {
+      const { data: profile, error: profileError } = await supabase
+        .from('student_profiles')
+        .select('semester')
+        .eq('user_id', req.user._id)
+        .maybeSingle();
+
+      if (profileError) throw profileError;
+      feeQuery = profile?.semester
+        ? feeQuery.eq('semester', profile.semester)
+        : emptyResult;
     }
 
-    const [courseResult, eventResult, assignmentResult] = await Promise.all([
-      supabase.from('courses').select('*').in('id', courseIds),
-      supabase.from('course_events').select(EVENT_SELECT).in('course_id', courseIds)
-        .gte('starts_at', from.toISOString()).lt('starts_at', to.toISOString())
-        .order('starts_at', { ascending: true }).limit(500),
-      supabase.from('assignments').select(ASSIGNMENT_SELECT).in('course_id', courseIds)
-        .gte('due_at', from.toISOString()).lt('due_at', to.toISOString())
-        .order('due_at', { ascending: true }).limit(500)
+    const [
+      courseResult,
+      eventResult,
+      assignmentResult,
+      attendanceResult,
+      feeResult
+    ] = await Promise.all([
+      courseIds.length
+        ? supabase.from('courses').select('*').in('id', courseIds)
+        : emptyResult,
+      courseIds.length
+        ? supabase.from('course_events').select(EVENT_SELECT).in('course_id', courseIds)
+          .gte('starts_at', fromIso).lt('starts_at', toIso)
+          .order('starts_at', { ascending: true }).limit(500)
+        : emptyResult,
+      courseIds.length
+        ? supabase.from('assignments').select(ASSIGNMENT_SELECT).in('course_id', courseIds)
+          .gte('due_at', fromIso).lt('due_at', toIso)
+          .order('due_at', { ascending: true }).limit(500)
+        : emptyResult,
+      courseIds.length
+        ? supabase.from('attendance_sessions')
+          .select('id,course_id,title,session_date,expires_at,course:courses!attendance_sessions_course_id_fkey(id,course_code,course_name,teacher_id)')
+          .in('course_id', courseIds)
+          .gte('expires_at', fromIso).lt('expires_at', toIso)
+          .order('expires_at', { ascending: true }).limit(500)
+        : emptyResult,
+      feeQuery
     ]);
 
     if (courseResult.error) throw courseResult.error;
     if (eventResult.error) throw eventResult.error;
     if (assignmentResult.error) throw assignmentResult.error;
+    if (attendanceResult.error) throw attendanceResult.error;
+    if (feeResult.error) throw feeResult.error;
 
     res.status(200).json({
       success: true,
       courses: courseResult.data.map(mapCourse),
       events: eventResult.data.map(mapEvent),
-      assignments: assignmentResult.data.map(mapAssignment)
+      assignments: assignmentResult.data.map(mapAssignment),
+      attendanceSessions: attendanceResult.data.map((session) => ({
+        _id: session.id,
+        courseId: session.course_id,
+        course: mapCourseSummary(session.course),
+        title: session.title,
+        sessionDate: session.session_date,
+        expiresAt: session.expires_at
+      })),
+      feeDeadlines: feeResult.data.map((fee) => ({
+        semester: fee.semester,
+        amount: fee.amount,
+        dueAt: fee.due_at
+      }))
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });

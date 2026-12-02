@@ -195,7 +195,13 @@ const Calendar = () => {
   const { user } = useAuth();
   const [month, setMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [selectedDate, setSelectedDate] = useState(() => dateKey(new Date()));
-  const [calendarData, setCalendarData] = useState({ courses: [], events: [], assignments: [] });
+  const [calendarData, setCalendarData] = useState({
+    courses: [],
+    events: [],
+    assignments: [],
+    attendanceSessions: [],
+    feeDeadlines: []
+  });
   const [selectedCourseId, setSelectedCourseId] = useState('all');
   const [formMode, setFormMode] = useState('');
   const [loading, setLoading] = useState(true);
@@ -246,8 +252,29 @@ const Calendar = () => {
       startsAt: new Date(assignment.dueAt),
       description: assignment.description
     }));
+    const attendanceSessions = calendarData.attendanceSessions
+      .filter((session) => courseMatches(session.courseId))
+      .map((session) => ({
+        id: session._id,
+        kind: 'attendance',
+        title: `${session.title} attendance deadline`,
+        courseName: session.course?.courseName,
+        startsAt: new Date(session.expiresAt),
+        description: 'Attendance window closes'
+      }));
+    const feeDeadlines = calendarData.feeDeadlines.map((fee) => ({
+      id: `semester-${fee.semester}-fee-${fee.dueAt}`,
+      kind: 'fee',
+      title: `Semester ${fee.semester} fee deadline`,
+      startsAt: new Date(fee.dueAt),
+      description: `Fee amount: ${new Intl.NumberFormat('en-IN', {
+        style: 'currency',
+        currency: 'INR'
+      }).format(Number(fee.amount))}`
+    }));
 
-    return [...meetings, ...events, ...assignments].sort((a, b) => a.startsAt - b.startsAt);
+    return [...meetings, ...events, ...assignments, ...attendanceSessions, ...feeDeadlines]
+      .sort((a, b) => a.startsAt - b.startsAt);
   }, [calendarData, days, selectedCourseId]);
 
   const itemsByDate = useMemo(() => items.reduce((grouped, item) => {
@@ -271,7 +298,7 @@ const Calendar = () => {
         <div className="page-header-copy">
           <p className="eyebrow">Campus schedule</p>
           <h1 className="page-title">Calendar</h1>
-          <p className="page-description">Course meetings, events, exams, and assignment deadlines in one place.</p>
+          <p className="page-description">Course meetings, events, fee due dates, attendance deadlines, and assignments in one place.</p>
         </div>
         {canManage && (
           <div className="course-actions">
@@ -318,6 +345,8 @@ const Calendar = () => {
             <span className="calendar-legend-item"><i className="calendar-dot calendar-dot-class" /> Class</span>
             <span className="calendar-legend-item"><i className="calendar-dot calendar-dot-event" /> Event / exam</span>
             <span className="calendar-legend-item"><i className="calendar-dot calendar-dot-assignment" /> Assignment</span>
+            <span className="calendar-legend-item"><i className="calendar-dot calendar-dot-attendance" /> Attendance</span>
+            <span className="calendar-legend-item"><i className="calendar-dot calendar-dot-fee" /> Fee deadline</span>
           </div>
           <label className="calendar-course-filter">
             <span>Course</span>
@@ -382,7 +411,7 @@ const Calendar = () => {
         </div>
         {selectedItems.length === 0 ? (
           <div className="empty-state calendar-empty-state">
-            <div><span className="empty-state-icon"><Icon name="calendar" /></span><h3>No items scheduled</h3><p>Events, class meetings, and deadlines for this date will appear here.</p></div>
+            <div><span className="empty-state-icon"><Icon name="calendar" /></span><h3>No items scheduled</h3><p>Events, class meetings, fee due dates, attendance deadlines, and assignments for this date will appear here.</p></div>
           </div>
         ) : (
           <div className="calendar-agenda-list">
@@ -393,7 +422,17 @@ const Calendar = () => {
                   {item.endsAt && <span>to {item.endsAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>}
                 </div>
                 <div>
-                  <span className="calendar-item-type">{item.kind === 'class' ? 'Class' : item.kind === 'assignment' ? 'Assignment deadline' : item.kind === 'exam' ? 'Exam / practical' : 'Course event'}</span>
+                  <span className="calendar-item-type">{item.kind === 'class'
+                    ? 'Class'
+                    : item.kind === 'assignment'
+                      ? 'Assignment deadline'
+                      : item.kind === 'attendance'
+                        ? 'Attendance deadline'
+                        : item.kind === 'fee'
+                          ? 'Fee deadline'
+                          : item.kind === 'exam'
+                            ? 'Exam / practical'
+                            : 'Course event'}</span>
                   <h3>{item.title}</h3>
                   {item.courseName && <p>{item.courseName}</p>}
                   {item.description && <p>{item.description}</p>}

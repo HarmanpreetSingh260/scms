@@ -209,7 +209,7 @@ Frontend will run on `http://localhost:5173`
 - `PUT /api/fees/admin/payments/:paymentId/review` - Verify or reject a payment reference (admin)
 
 ### Calendar and notifications
-- `GET /api/calendar?from=<ISO>&to=<ISO>` - Get the current user's courses, events, and assignment deadlines for a date range of up to 93 days
+- `GET /api/calendar?from=<ISO>&to=<ISO>` - Get the current user's courses, events, assignments, semester fee due dates, and attendance deadlines for a date range of up to 93 days
 - `POST /api/calendar/events` - Schedule a course event, exam, or practical (course teacher)
 - `POST /api/calendar/assignments` - Set a course assignment deadline (course teacher)
 - `GET /api/notifications` - Get notifications that are due for the current user
